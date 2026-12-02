@@ -4,7 +4,7 @@ binds {
   Mod+Shift+Slash                     hotkey-overlay-title="Niri keybinds" { show-hotkey-overlay; }
   Mod+Return                          hotkey-overlay-title="Open Terminal: kitty" { spawn "kitty"; }
   Mod+R                               hotkey-overlay-title="Open App Launcher: noctalia launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
-  Mod+B                               hotkey-overlay-title="Open Browser: Librewolf" { spawn "librewolf"; }
+  Mod+B                               hotkey-overlay-title="Open Browser: chromium" { spawn "chromium"; }
   Mod+Shift+E                         hotkey-overlay-title="Session Menu: noctalia session" { spawn-sh "noctalia msg panel-toggle session"; }
   Mod+E                               hotkey-overlay-title="File Manager: Nautilus" { spawn "nautilus"; }
 
