@@ -1,0 +1,108 @@
+{{ if eq .chezmoi.os "windows" -}}
+$ErrorActionPreference = "Stop"
+
+$Update = $env:CHEZMOI_SYSTEM_UPDATE -eq "1"
+$SrcDir = Join-Path $env:USERPROFILE "apps\neovim\src"
+$Prefix = Join-Path $env:USERPROFILE ".local"
+$NvimExe = Join-Path $Prefix "bin\nvim.exe"
+$BuildType = "RelWithDebInfo"
+$Branch = "master"
+$MsysRoot = "C:\msys64"
+$UcrtBin = Join-Path $MsysRoot "ucrt64\bin"
+
+function Update-SessionPath {
+  $machine = [Environment]::GetEnvironmentVariable("Path", "Machine")
+  $user = [Environment]::GetEnvironmentVariable("Path", "User")
+  $env:Path = (@($machine, $user) | Where-Object { $_ }) -join ";"
+  foreach ($dir in @(
+      "$env:ProgramFiles\Git\cmd",
+      "$env:LOCALAPPDATA\Microsoft\WinGet\Links",
+      (Join-Path $env:USERPROFILE ".local\bin")
+    )) {
+    if ((Test-Path $dir) -and ($env:Path -notlike "*$dir*")) {
+      $env:Path = "$dir;$env:Path"
+    }
+  }
+}
+
+function Add-UserPathEntry {
+  param([Parameter(Mandatory)][string]$Entry)
+  $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+  $parts = @()
+  if ($userPath) {
+    $parts = @($userPath.Split(";", [System.StringSplitOptions]::RemoveEmptyEntries))
+  }
+  $already = $false
+  foreach ($part in $parts) {
+    if ($part.TrimEnd("\") -ieq $Entry.TrimEnd("\")) { $already = $true }
+  }
+  if (-not $already) {
+    $updated = @($parts + $Entry) -join ";"
+    [Environment]::SetEnvironmentVariable("Path", $updated, "User")
+    Write-Host "Added to user PATH: $Entry"
+  }
+}
+
+Add-UserPathEntry (Join-Path $Prefix "bin")
+Update-SessionPath
+
+if ((Test-Path $NvimExe) -and -not $Update) {
+  Write-Host "Neovim already installed at $NvimExe"
+  Write-Host "Skipping rebuild (CHEZMOI_SYSTEM_UPDATE!=1)"
+  exit 0
+}
+
+foreach ($tool in @("gcc.exe", "cmake.exe", "ninja.exe")) {
+  $exe = Join-Path $UcrtBin $tool
+  if (-not (Test-Path $exe)) {
+    throw "$exe is missing. Install the mingw-w64 packages from packages.winget first."
+  }
+}
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+  throw "git was not found on PATH"
+}
+
+$env:Path = "$UcrtBin;$MsysRoot\usr\bin;$env:Path"
+
+if (Test-Path (Join-Path $SrcDir ".git")) {
+  Write-Host "Updating Neovim source in $SrcDir"
+  & git -C $SrcDir fetch --all --prune
+  if ($LASTEXITCODE -ne 0) { throw "git fetch failed" }
+  & git -C $SrcDir checkout $Branch
+  if ($LASTEXITCODE -ne 0) { throw "git checkout failed" }
+  & git -C $SrcDir pull --ff-only
+  if ($LASTEXITCODE -ne 0) { throw "git pull failed" }
+} else {
+  if (Test-Path $SrcDir) {
+    throw "Neovim source directory exists but is not a git checkout: $SrcDir"
+  }
+  New-Item -ItemType Directory -Force -Path (Split-Path $SrcDir) | Out-Null
+  Write-Host "Cloning Neovim into $SrcDir"
+  & git clone https://github.com/neovim/neovim.git $SrcDir
+  if ($LASTEXITCODE -ne 0) { throw "git clone failed" }
+  & git -C $SrcDir checkout $Branch
+  if ($LASTEXITCODE -ne 0) { throw "git checkout failed" }
+}
+
+$cmake = Join-Path $UcrtBin "cmake.exe"
+Push-Location $SrcDir
+try {
+  & $cmake -S cmake.deps -B .deps -G Ninja "-DCMAKE_BUILD_TYPE=$BuildType"
+  if ($LASTEXITCODE -ne 0) { throw "Configuring Neovim dependencies failed" }
+  & $cmake --build .deps
+  if ($LASTEXITCODE -ne 0) { throw "Building Neovim dependencies failed" }
+  & $cmake -B build -G Ninja "-DCMAKE_BUILD_TYPE=$BuildType" "-DCMAKE_INSTALL_PREFIX=$Prefix" "-DMIN_LOG_LEVEL=1"
+  if ($LASTEXITCODE -ne 0) { throw "Configuring Neovim failed" }
+  & $cmake --build build
+  if ($LASTEXITCODE -ne 0) { throw "Building Neovim failed" }
+  & $cmake --install build
+  if ($LASTEXITCODE -ne 0) { throw "Installing Neovim failed" }
+} finally {
+  Pop-Location
+}
+
+if (-not (Test-Path $NvimExe)) {
+  throw "Build finished but $NvimExe is missing"
+}
+Write-Host "Installed Neovim to $NvimExe"
+{{ end }}

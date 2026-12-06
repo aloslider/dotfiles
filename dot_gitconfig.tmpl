@@ -27,7 +27,7 @@
     autostash = true
 [credential "https://github.com"]
 	helper = 
-	helper = !/usr/bin/gh auth git-credential
+	helper = !{{ if eq .chezmoi.os "windows" }}gh auth git-credential{{ else }}/usr/bin/gh auth git-credential{{ end }}
 [credential "https://gist.github.com"]
 	helper = 
-	helper = !/usr/bin/gh auth git-credential
+	helper = !{{ if eq .chezmoi.os "windows" }}gh auth git-credential{{ else }}/usr/bin/gh auth git-credential{{ end }}

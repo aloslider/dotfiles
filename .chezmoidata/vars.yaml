@@ -1,4 +1,7 @@
 defaultAgeKeyPath: "~/.config/age/key.txt"
 nixosAgeKeyPath: "/etc/age/key.txt"
+ageIdentityPath: "~/.config/sops/age/keys.txt"
+ageRecipient: "age1tl5hp6v0t38fl8gxuqds40z503mwz885ev22au4jdy5r24aak3zsza23sx"
 skipCreatingAgeKey: true
 use_yazi_picker: true
+nvimAppName: "nvim/benq"

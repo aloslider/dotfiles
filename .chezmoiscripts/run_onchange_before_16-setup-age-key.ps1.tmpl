@@ -1,0 +1,68 @@
+{{ if eq .chezmoi.os "windows" -}}
+$ErrorActionPreference = "Stop"
+
+function Update-SessionPath {
+  $machine = [Environment]::GetEnvironmentVariable("Path", "Machine")
+  $user = [Environment]::GetEnvironmentVariable("Path", "User")
+  $env:Path = (@($machine, $user) | Where-Object { $_ }) -join ";"
+  $links = Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Links"
+  if ((Test-Path $links) -and ($env:Path -notlike "*$links*")) {
+    $env:Path = "$links;$env:Path"
+  }
+}
+
+function Resolve-ChezmoiPath {
+  param([Parameter(Mandatory)][string]$Path)
+  if ($Path.StartsWith("~/") -or $Path.StartsWith("~\")) {
+    return Join-Path $env:USERPROFILE $Path.Substring(2)
+  }
+  return $Path
+}
+
+function Install-Age {
+  if (Get-Command age-keygen -ErrorAction SilentlyContinue) {
+    return
+  }
+  Write-Host "Installing age"
+  & winget install --id FiloSottile.age --exact --disable-interactivity --accept-package-agreements --accept-source-agreements
+  if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189) {
+    throw "winget install FiloSottile.age failed with exit code $LASTEXITCODE"
+  }
+  Update-SessionPath
+  if (-not (Get-Command age-keygen -ErrorAction SilentlyContinue)) {
+    throw "age-keygen was not found on PATH after installation"
+  }
+}
+
+$recipient = "{{ .ageRecipient }}"
+$keyFile = Resolve-ChezmoiPath "{{ .ageIdentityPath }}"
+$keyDir = Split-Path $keyFile
+
+New-Item -ItemType Directory -Force -Path $keyDir | Out-Null
+
+if (-not (Test-Path $keyFile)) {
+  Write-Host "Age identity is not installed."
+  Write-Host "Copy your existing private key for $recipient to:"
+  Write-Host "  $keyFile"
+  Write-Host "A new key will not be generated. The key already on your Linux machine is the one chezmoi can decrypt with."
+  exit 1
+}
+
+Install-Age
+
+$publicKey = (& age-keygen -y $keyFile | Select-Object -Last 1).Trim()
+if ($LASTEXITCODE -ne 0 -or -not $publicKey) {
+  throw "age-keygen could not read the identity at $keyFile"
+}
+if ($publicKey -ne $recipient) {
+  throw "Identity at $keyFile is for '$publicKey', expected '$recipient'. Refusing to replace your existing key."
+}
+
+& icacls $keyFile /inheritance:r /grant:r "${env:USERNAME}:(R,W)" | Out-Null
+if ($LASTEXITCODE -ne 0) {
+  Write-Host "warning: could not restrict ACLs on $keyFile"
+}
+
+Write-Host "Age key matches $recipient"
+Write-Host "Identity: $keyFile"
+{{ end }}

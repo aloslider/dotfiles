@@ -1,3 +1,4 @@
+{{ if eq .chezmoi.os "linux" -}}
 #!/bin/sh
 set -euo pipefail
 
@@ -11,3 +12,4 @@ if ! update-desktop-database "$HOME/.local/share/applications"; then
 fi
 
 echo "Done."
+{{ end }}

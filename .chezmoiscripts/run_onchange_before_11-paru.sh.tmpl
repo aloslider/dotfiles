@@ -1,3 +1,4 @@
+{{ if eq .chezmoi.os "linux" -}}
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -49,3 +50,4 @@ elif [ "$UPDATE" != "1" ]; then
 fi
 
 echo "Done"
+{{ end }}

@@ -1,0 +1,160 @@
+{{ if eq .chezmoi.os "windows" -}}
+$ErrorActionPreference = "Stop"
+
+function Update-SessionPath {
+  $machine = [Environment]::GetEnvironmentVariable("Path", "Machine")
+  $user = [Environment]::GetEnvironmentVariable("Path", "User")
+  $env:Path = (@($machine, $user) | Where-Object { $_ }) -join ";"
+}
+
+function Add-UserPathEntry {
+  param([Parameter(Mandatory)][string]$Entry)
+  $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+  $parts = @()
+  if ($userPath) {
+    $parts = @($userPath.Split(";", [System.StringSplitOptions]::RemoveEmptyEntries))
+  }
+  $already = $false
+  foreach ($part in $parts) {
+    if ($part.TrimEnd("\") -ieq $Entry.TrimEnd("\")) { $already = $true }
+  }
+  if (-not $already) {
+    $updated = @($parts + $Entry) -join ";"
+    [Environment]::SetEnvironmentVariable("Path", $updated, "User")
+    Write-Host "Added to user PATH: $Entry"
+  }
+  if ($env:Path -notlike "*$Entry*") {
+    $env:Path = "$Entry;$env:Path"
+  }
+}
+
+function Set-UserEnvIfChanged {
+  param(
+    [Parameter(Mandatory)][string]$Name,
+    [Parameter(Mandatory)][string]$Value
+  )
+  $current = [Environment]::GetEnvironmentVariable($Name, "User")
+  if ($current -ne $Value) {
+    [Environment]::SetEnvironmentVariable($Name, $Value, "User")
+    Write-Host "Set user $Name=$Value"
+  }
+  Set-Item -Path "Env:$Name" -Value $Value
+}
+
+function Install-WingetPackage {
+  param([Parameter(Mandatory)][string]$Id)
+  & winget list --id $Id --exact --disable-interactivity --accept-source-agreements | Out-Null
+  if ($LASTEXITCODE -eq 0) {
+    Write-Host "Already installed: $Id"
+    if ($env:CHEZMOI_SYSTEM_UPDATE -eq "1") {
+      Write-Host "Updating $Id"
+      & winget upgrade --id $Id --exact --disable-interactivity --accept-package-agreements --accept-source-agreements
+      if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189) {
+        throw "winget upgrade $Id failed with exit code $LASTEXITCODE"
+      }
+    }
+    return
+  }
+
+  Write-Host "Installing $Id"
+  & winget install --id $Id --exact --disable-interactivity --accept-package-agreements --accept-source-agreements
+  if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189) {
+    throw "winget install $Id failed with exit code $LASTEXITCODE"
+  }
+}
+
+function Invoke-MsysPacman {
+  param([Parameter(Mandatory)][string]$Command)
+  $bash = "C:\msys64\usr\bin\bash.exe"
+  if (-not (Test-Path $bash)) {
+    throw "MSYS2 bash was not found at $bash"
+  }
+  & $bash -lc $Command | Out-Host
+  return [int]$LASTEXITCODE
+}
+
+$localBin = Join-Path $env:USERPROFILE ".local\bin"
+Add-UserPathEntry $localBin
+Set-UserEnvIfChanged "XDG_CONFIG_HOME" (Join-Path $env:USERPROFILE ".config")
+Set-UserEnvIfChanged "XDG_DATA_HOME" (Join-Path $env:USERPROFILE ".local\share")
+Set-UserEnvIfChanged "XDG_STATE_HOME" (Join-Path $env:USERPROFILE ".local\state")
+Set-UserEnvIfChanged "NVIM_APPNAME" "{{ .nvimAppName }}"
+Set-UserEnvIfChanged "YAZI_CONFIG_HOME" (Join-Path $env:USERPROFILE ".config\yazi")
+Update-SessionPath
+
+$wingetIds = @(
+{{ range .packages.winget }}
+{{   if not (hasPrefix "mingw-w64-" .) }}
+  {{ . | trim | quote }}
+{{   end }}
+{{ end }}
+)
+$msysIds = @(
+{{ range .packages.winget }}
+{{   if hasPrefix "mingw-w64-" . }}
+  {{ . | trim | quote }}
+{{   end }}
+{{ end }}
+)
+
+foreach ($id in $wingetIds) {
+  Install-WingetPackage $id
+}
+Update-SessionPath
+
+$gitFile = @(
+  "$env:ProgramFiles\Git\usr\bin\file.exe",
+  "${env:ProgramFiles(x86)}\Git\usr\bin\file.exe"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($gitFile) {
+  Set-UserEnvIfChanged "YAZI_FILE_ONE" $gitFile
+}
+$sevenZip = Join-Path $env:ProgramFiles "7-Zip"
+if (Test-Path $sevenZip) {
+  Add-UserPathEntry $sevenZip
+}
+
+$lgFunction = @'
+
+function lg {
+  lazygit @args
+}
+'@
+$documents = [Environment]::GetFolderPath("MyDocuments")
+foreach ($profilePath in @(
+    (Join-Path $documents "PowerShell\Microsoft.PowerShell_profile.ps1"),
+    (Join-Path $documents "WindowsPowerShell\Microsoft.PowerShell_profile.ps1")
+  )) {
+  $profileDir = Split-Path $profilePath
+  New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
+  if (-not (Test-Path $profilePath)) {
+    Set-Content -Path $profilePath -Value $lgFunction.Trim() -Encoding utf8
+  } elseif (-not (Select-String -Path $profilePath -Pattern '^\s*function\s+lg\b' -Quiet)) {
+    Add-Content -Path $profilePath -Value $lgFunction -Encoding utf8
+  }
+}
+
+if ($msysIds.Count -gt 0) {
+  # mingw-w64-* names are MSYS2 packages. MSYS2's installer is named pacman; it is not Arch.
+  Write-Host "Updating MSYS2"
+  Invoke-MsysPacman "pacman -Syuu --noconfirm" | Out-Null
+  $pacmanUpdate = Invoke-MsysPacman "pacman -Syuu --noconfirm"
+  if ($pacmanUpdate -ne 0) {
+    Write-Host "Clearing incomplete MSYS2 downloads and retrying"
+    Invoke-MsysPacman "rm -f /var/cache/pacman/pkg/*.part" | Out-Null
+    $pacmanUpdate = Invoke-MsysPacman "pacman -Syuu --noconfirm"
+  }
+  if ($pacmanUpdate -ne 0) {
+    throw "pacman -Syuu failed with exit code $pacmanUpdate"
+  }
+  $msysPkgs = $msysIds -join " "
+  Write-Host "Installing $msysPkgs"
+  $pacmanInstall = Invoke-MsysPacman "pacman -S --needed --noconfirm $msysPkgs"
+  if ($pacmanInstall -ne 0) {
+    throw "pacman -S failed with exit code $pacmanInstall"
+  }
+  Add-UserPathEntry "C:\msys64\ucrt64\bin"
+}
+
+Write-Host "Windows packages installed"
+{{ end }}

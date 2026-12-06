@@ -1,3 +1,4 @@
+{{ if eq .chezmoi.os "linux" -}}
 #!/bin/sh
 {{ if eq .chezmoi.osRelease.id "nixos" }}
 exit 0
@@ -20,3 +21,4 @@ if [[ "$(getent passwd $USER | cut -d: -f7)" != "$ZSH_PATH" ]]; then
 else
     echo "Default shell is already ZSH"
 fi
+{{ end }}

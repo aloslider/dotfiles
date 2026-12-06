@@ -71,3 +71,25 @@ packages:
       id: com.github.tchx84.Flatseal
     - <<: *fp_stable
       id: com.usebottles.bottles
+
+  winget:
+    - 7zip.7zip
+    - BurntSushi.ripgrep.GNU
+    - Git.Git
+    - Gyan.FFmpeg
+    - ImageMagick.ImageMagick
+    - JesseDuffield.lazygit
+    - MSYS2.MSYS2
+    - MediaArea.MediaInfo
+    - Seafile.Seafile
+    - ajeetdsouza.zoxide
+    - jqlang.jq
+    - junegunn.fzf
+    - mingw-w64-ucrt-x86_64-cmake
+    - mingw-w64-ucrt-x86_64-diffutils
+    - mingw-w64-ucrt-x86_64-gcc
+    - mingw-w64-ucrt-x86_64-make
+    - mingw-w64-ucrt-x86_64-ninja
+    - sharkdp.fd
+    - sxyazi.yazi
+    - tree-sitter.tree-sitter-cli

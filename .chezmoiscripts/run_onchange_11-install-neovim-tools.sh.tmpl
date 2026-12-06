@@ -1,3 +1,4 @@
+{{ if eq .chezmoi.os "linux" -}}
 #!/bin/sh
 {{ if eq .chezmoi.osRelease.id "nixos" }}
 exit 0
@@ -21,3 +22,4 @@ dotnet tool install -g csharpier
 echo "Installing from pip..."
 
 echo "Done"
+{{ end }}
