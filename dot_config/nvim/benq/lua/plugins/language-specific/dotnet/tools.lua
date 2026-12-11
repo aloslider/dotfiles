@@ -9,6 +9,7 @@ return {
     },
   },
   keys = {
-    { "<leader>dn", "<cmd>Dotnet<cr>", desc = "Open easy-dotnet" },
+    { "<leader>dno", "<cmd>Dotnet<cr>", desc = "[easy-dotnet] Open menu" },
+    { "<leader>dnc", function () require("easy-dotnet.current_solution").clear_selected_solution() end, desc = "[easy-dotnet] Clear selected soltion" },
   }
 }
