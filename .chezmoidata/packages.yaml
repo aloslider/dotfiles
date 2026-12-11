@@ -36,6 +36,7 @@ packages:
     - slurp
     - tmux
     - tree-sitter-cli
+    - ungoogled-chromium-bin
     - unzip
     - wget
     - wtype
