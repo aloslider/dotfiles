@@ -2,7 +2,7 @@ binds {
   // ─── Applications ───
   Mod+Comma                           hotkey-overlay-title="Noctalia Settings" { spawn-sh "noctalia msg settings-toggle"; }
   Mod+Shift+Slash                     hotkey-overlay-title="Niri keybinds" { show-hotkey-overlay; }
-  Mod+Return                          hotkey-overlay-title="Open Terminal: kitty" { spawn "kitty"; }
+  Mod+Return                          hotkey-overlay-title="Open Terminal" { spawn-sh "exec $TERM"; }
   Mod+R                               hotkey-overlay-title="Open App Launcher: noctalia launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
   Mod+B                               hotkey-overlay-title="Open Browser: chromium" { spawn "chromium"; }
   Mod+Shift+E                         hotkey-overlay-title="Session Menu: noctalia session" { spawn-sh "noctalia msg panel-toggle session"; }

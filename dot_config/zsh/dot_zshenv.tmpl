@@ -15,3 +15,9 @@ export FZF_DEFAULT_OPTS="\
   --preview 'bat --color=always {}'
   --bind '?:toggle-preview' \
   --bind 'ctrl-/:change-preview-window(80%,hidden|)'"
+
+if [ -S "/run/user/$(id -u)/docker.sock" ]; then
+  export DOCKER_HOST="unix:///run/user/$(id -u)/docker.sock"
+elif [ -S "/var/run/docker.sock" ]; then
+  export DOCKER_HOST="unix:///var/run/docker.sock"
+fi

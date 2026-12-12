@@ -210,7 +210,7 @@ widget_order = [
     type = "clock"
 
 [notification]
-filter_order = [ "filter" ]
+filter_order = [ "wezterm", "filter" ]
 
     [notification.filter.filter]
     allow_permanent = false
@@ -220,6 +220,12 @@ filter_order = [ "filter" ]
     play_sound = true
     save_history = false
     show_toast = true
+
+    [notification.filter.wezterm] 
+    enabled = true
+    match = "wezterm"
+    override_duration = 6000
+    allow_permanent = false
 
 [osd.kinds]
 media = false

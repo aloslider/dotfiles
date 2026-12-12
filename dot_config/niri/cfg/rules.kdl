@@ -93,3 +93,8 @@ window-rule {
   open-floating true
   open-focused true
 }
+
+window-rule {
+  match app-id="^org.wezfurlong.wezterm$"
+  open-maximized true
+}

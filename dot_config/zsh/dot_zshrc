@@ -14,15 +14,6 @@ bindkey -e
 autoload -Uz compinit
 compinit
 
-# Exports
-export TERM="kitty"
-
-if [ -S "/run/user/$(id -u)/docker.sock" ]; then
-  export DOCKER_HOST="unix:///run/user/$(id -u)/docker.sock"
-elif [ -S "/var/run/docker.sock" ]; then
-  export DOCKER_HOST="unix:///var/run/docker.sock"
-fi
-
 # Aliases
 alias imgedit=gthumb
 alias disk=ncdu
