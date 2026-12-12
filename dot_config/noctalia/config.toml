@@ -136,7 +136,6 @@ order = "random"
 recursive = true
 
 [location]
-address = "Saint-Petersburg"
 auto_locate = false
 
 [weather]
