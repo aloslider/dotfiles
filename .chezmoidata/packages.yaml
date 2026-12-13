@@ -34,6 +34,7 @@ packages:
     - rofi
     - satty
     - slurp
+    - tdf
     - tmux
     - tree-sitter-cli
     - ungoogled-chromium-bin
