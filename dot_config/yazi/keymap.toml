@@ -1,22 +1,30 @@
 [mgr]
 prepend_keymap = [
   # dual-pane
-	{ on = "\\", run = "plugin split-tabs spl_toggle", desc = "Dual-pane: toggle" },
-	{ on = "<Tab>", run = "plugin split-tabs spl_switch_tab", desc = "Dual-pane: switch pane" },
-	{ on = "P", run = "plugin split-tabs spl_preview", desc = "Dual-pane: toggle bottom preview" },
-  # preview pane
-	{ on = "<C-g>", run = "shell -- rofi -theme fullscreen-preview -show filebrowser -filebrowser-command \"ya emit reveal\" -filebrowser-directory \"$(pwd)\"", desc = "Grid view" },
-  # parent-arrow
-	{ on = "<C-k>", run = "plugin parent-arrow -1" },
-	{ on = "<C-j>", run = "plugin parent-arrow 1" },
+  { on = "\\", run = "plugin split-tabs spl_toggle", desc = "Dual-pane: toggle" },
+  { on = "<Tab>", run = "plugin split-tabs spl_switch_tab", desc = "Dual-pane: switch pane" },
+  { on = "P", run = "plugin split-tabs spl_preview", desc = "Dual-pane: toggle bottom preview" },
 
-	# restore
-	{ on = "u", run = "plugin restore", desc = "Restore last deleted files/folders" },
-	{ on = ["i", "u"], run = "plugin restore -- --interactive", desc = "Restore deleted files/folders (Interactive)" },
-	{ on = ["i", "U"], run = "plugin restore -- --interactive --interactive-overwrite", desc = "Restore deleted files/folders (Interactive overwrite)" },
+  # preview pane
+  { on = "<C-g>", run = "shell -- rofi -theme fullscreen-preview -show filebrowser -filebrowser-command \"ya emit reveal\" -filebrowser-directory \"$(pwd)\"", desc = "Grid view" },
+
+  # parent-arrow
+  { on = "<C-k>", run = "plugin parent-arrow -1" },
+  { on = "<C-j>", run = "plugin parent-arrow 1" },
+
+  # Reveal
+  { on = [ "g", "r" ], run = 'shell -- ya emit reveal "%h"', desc = "Reveal hovered file in its folder" },
+
+  # restore
+  { on = "u", run = "plugin restore", desc = "Restore last deleted files/folders" },
+  { on = [ "i", "u" ], run = "plugin restore -- --interactive", desc = "Restore deleted files/folders (interactive)" },
+  { on = [ "i", "U" ], run = "plugin restore -- --interactive --interactive-overwrite", desc = "Restore deleted files/folders (interactive overwrite)" },
+
+  # fzf
+  { on = "Z", run = "plugin fzf", desc = "Jump via fzf" },
 
   # zoxide
-  { on = [ "z" ], run = "plugin zoxide", desc = "Jump via zoxide" },
-  { on = [ "Z" ], run = "shell -- zoxide add \"$PWD\"", desc = "Add cwd to zoxide" },
-  { on = [ "i", "z" ], run = "shell --block -- zoxide edit", desc = "Edit zoxide database" },
+  { on = "z", run = '''shell --block -- dir=$(_ZO_EXCLUDE_DIRS= zoxide query -i) || exit 0; [ -n "$dir" ] || exit 0; ya emit cd "$dir"''', desc = "Jump via zoxide" },
+  { on = [ "g", "a" ], run = '''shell -- set -- %s; if [ $# -eq 0 ] || [ -z "$1" ]; then set -- %h; fi; for p do [ -n "$p" ] || continue; if [ -d "$p" ]; then _ZO_EXCLUDE_DIRS= zoxide add "$p"; else _ZO_EXCLUDE_DIRS= zoxide add "$(dirname -- "$p")"; fi; done''', desc = "Add the selected item's folder to zoxide" },
+  { on = [ "i", "z" ], run = "shell --block -- _ZO_EXCLUDE_DIRS= zoxide edit", desc = "Edit zoxide database" },
 ]

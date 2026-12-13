@@ -22,3 +22,4 @@ if [ -S "/run/user/$(id -u)/docker.sock" ]; then
 elif [ -S "/var/run/docker.sock" ]; then
   export DOCKER_HOST="unix:///var/run/docker.sock"
 fi
+export _ZO_EXCLUDE_DIRS=

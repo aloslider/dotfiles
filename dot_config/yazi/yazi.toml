@@ -1,7 +1,5 @@
 [open]
-prepend_rules = [
-	{ url = "*.html", use = [ "edit", "open" ] },
-]
+prepend_rules = [ { url = "*.html", use = [ "edit", "open" ] } ]
 
 [plugin]
 prepend_preloaders = [
