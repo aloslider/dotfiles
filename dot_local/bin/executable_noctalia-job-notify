@@ -1,0 +1,68 @@
+#!/bin/sh
+set -eu
+
+outcome=${1:?}
+unit=${2:?}
+
+case $outcome in
+  finished) summary="$unit finished" ;;
+  failed) summary="$unit failed" ;;
+  *) summary="$unit $outcome" ;;
+esac
+
+noctalia=$(command -v noctalia || true)
+[ -n "$noctalia" ] || exit 0
+
+journal_body() {
+  scope=$1
+  journalctl $scope -u "$unit" -n 3 --no-pager -o cat 2>/dev/null \
+    | tr '\n' ' ' \
+    | head -c 240 \
+    || true
+}
+
+if [ "$(id -u)" -eq 0 ]; then
+  runuser=$(command -v runuser || true)
+  [ -n "$runuser" ] || exit 0
+
+  user=
+  fallback=
+
+  for id in $(loginctl list-sessions --no-legend | awk '{print $1}'); do
+    [ "$id" = "${id#\#}" ] || continue
+    active=$(loginctl show-session "$id" -p Active --value 2>/dev/null || true)
+
+    [ "$active" = yes ] || continue
+    name=$(loginctl show-session "$id" -p Name --value 2>/dev/null || true)
+
+    [ -n "$name" ] || continue
+    runtime=$(loginctl show-user "$name" -p RuntimePath --value 2>/dev/null || true)
+
+    [ -n "$runtime" ] && [ -S "$runtime/bus" ] || continue
+    kind=$(loginctl show-session "$id" -p Type --value 2>/dev/null || true)
+
+    if [ "$kind" = wayland ] || [ "$kind" = x11 ]; then
+      user=$name
+      break
+    fi
+
+    [ -n "$fallback" ] || fallback=$name
+  done
+
+  [ -n "$user" ] || user=$fallback
+  [ -n "$user" ] || exit 0
+
+  runtime=$(loginctl show-user "$user" -p RuntimePath --value)
+  body=$(journal_body "")
+  [ -n "$body" ] || body=$summary
+  "$runuser" -u "$user" -- env \
+    XDG_RUNTIME_DIR="$runtime" \
+    DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
+    "$noctalia" msg notification-show "$summary" "$body" \
+    || exit 0
+  exit 0
+fi
+
+body=$(journal_body --user)
+[ -n "$body" ] || body=$summary
+"$noctalia" msg notification-show "$summary" "$body" || exit 0

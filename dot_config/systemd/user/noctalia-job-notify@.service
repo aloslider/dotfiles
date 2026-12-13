@@ -1,0 +1,6 @@
+[Unit]
+Description=Show a Noctalia notification for %i
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/noctalia-job-notify failed %i

@@ -1,6 +1,8 @@
 [Unit]
 Description=Clean paru AUR cache
+OnFailure=noctalia-job-notify@%n.service
 
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/paru -Sc --aur --noconfirm
+ExecStartPost=-%h/.local/bin/noctalia-job-notify finished %n

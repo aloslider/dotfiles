@@ -1,0 +1,16 @@
+[Unit]
+Description=Prune unused rootless Docker images and build cache
+After=docker.service
+Requires=docker.service
+OnFailure=noctalia-job-notify@%n.service
+
+[Service]
+Type=oneshot
+Environment=DOCKER_HOST=unix://%t/docker.sock
+ExecStart=/usr/bin/docker image prune --all --force
+ExecStart=/usr/bin/docker builder prune --all --force
+ExecStartPost=-%h/.local/bin/noctalia-job-notify finished %n
+Nice=19
+IOSchedulingClass=idle
+IOSchedulingPriority=7
+CPUSchedulingPolicy=idle
