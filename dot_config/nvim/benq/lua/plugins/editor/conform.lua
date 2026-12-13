@@ -8,6 +8,7 @@ return {
 			css = { "prettier" },
 			html = { "prettier" },
 			nix = { "nixfmt" },
+      toml = { "taplo" },
 			xml = { "xmlformat" },
 		},
 		formatters = {
