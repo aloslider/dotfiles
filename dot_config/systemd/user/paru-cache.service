@@ -5,4 +5,5 @@ OnFailure=noctalia-job-notify@%n.service
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/paru -Sc --aur --noconfirm
+ExecStartPre=-%h/.local/bin/noctalia-job-notify started %n "systemctl --user stop paru-cache.service"
 ExecStartPost=-%h/.local/bin/noctalia-job-notify finished %n

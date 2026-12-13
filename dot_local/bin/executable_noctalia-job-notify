@@ -3,15 +3,26 @@ set -eu
 
 outcome=${1:?}
 unit=${2:?}
+stop_cmd=${3:-}
+body=
 
 case $outcome in
   finished) summary="$unit finished" ;;
   failed) summary="$unit failed" ;;
+  started)
+    summary="$unit started"
+    body="Process started. You can stop it with $stop_cmd"
+    ;;
   *) summary="$unit $outcome" ;;
 esac
 
-noctalia=$(command -v noctalia || true)
-[ -n "$noctalia" ] || exit 0
+notify_send=$(command -v notify-send || true)
+[ -n "$notify_send" ] || exit 0
+
+case $outcome in
+  failed) urgency=critical ;;
+  *) urgency=normal ;;
+esac
 
 journal_body() {
   scope=$1
@@ -53,16 +64,22 @@ if [ "$(id -u)" -eq 0 ]; then
   [ -n "$user" ] || exit 0
 
   runtime=$(loginctl show-user "$user" -p RuntimePath --value)
-  body=$(journal_body "")
+  if [ -z "$body" ]; then
+    body=$(journal_body "")
+  fi
   [ -n "$body" ] || body=$summary
   "$runuser" -u "$user" -- env \
     XDG_RUNTIME_DIR="$runtime" \
     DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
-    "$noctalia" msg notification-show "$summary" "$body" \
+    "$notify_send" --app-name=systemd --urgency="$urgency" \
+    "$summary" "$body" \
     || exit 0
   exit 0
 fi
 
-body=$(journal_body --user)
+if [ -z "$body" ]; then
+  body=$(journal_body --user)
+fi
 [ -n "$body" ] || body=$summary
-"$noctalia" msg notification-show "$summary" "$body" || exit 0
+"$notify_send" --app-name=systemd --urgency="$urgency" \
+  "$summary" "$body" || exit 0

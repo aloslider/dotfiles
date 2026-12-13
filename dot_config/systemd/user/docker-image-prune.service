@@ -9,6 +9,7 @@ Type=oneshot
 Environment=DOCKER_HOST=unix://%t/docker.sock
 ExecStart=/usr/bin/docker image prune --all --force
 ExecStart=/usr/bin/docker builder prune --all --force
+ExecStartPre=-%h/.local/bin/noctalia-job-notify started %n "systemctl --user stop docker-image-prune.service"
 ExecStartPost=-%h/.local/bin/noctalia-job-notify finished %n
 Nice=19
 IOSchedulingClass=idle
