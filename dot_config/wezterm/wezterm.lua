@@ -129,7 +129,7 @@ config.keys = {
   { key = '<',  mods = 'CTRL|SHIFT', action = act.MoveTabRelative(-1) },
   { key = '>', mods = 'CTRL|SHIFT', action = act.MoveTabRelative(1) },
 
-  { key = 'q', mods = 'CTRL|SHIFT',   action = act.CloseCurrentTab { confirm = false } },
+  { key = 'Q', mods = 'CTRL|SHIFT',   action = act.CloseCurrentPane { confirm = true } },
 
   { key = '-', mods = 'LEADER',       action = act.SplitVertical { domain = 'CurrentPaneDomain' } },
   { key = '|', mods = 'LEADER|SHIFT', action = act.SplitHorizontal { domain = 'CurrentPaneDomain' } },
