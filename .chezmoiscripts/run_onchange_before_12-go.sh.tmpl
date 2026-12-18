@@ -2,8 +2,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Re-run when CHEZMOI_SYSTEM_UPDATE changes.
-# {{ env "CHEZMOI_SYSTEM_UPDATE" | default "0" }}
 {{ if eq .chezmoi.osRelease.id "nixos" }}
 exit 0
 {{ end }}
@@ -17,6 +15,7 @@ if ! command -v go >/dev/null 2>&1; then
 else
   {{ range .packages.go }}
   name={{ .id | quote }}
+
   if [ "$UPDATE" = "1" ]; then
     version="latest"
   else

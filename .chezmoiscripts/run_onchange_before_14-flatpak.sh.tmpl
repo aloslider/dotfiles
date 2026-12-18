@@ -2,8 +2,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Re-run when CHEZMOI_SYSTEM_UPDATE changes.
-# {{ env "CHEZMOI_SYSTEM_UPDATE" | default "0" }}
 {{ if eq .chezmoi.osRelease.id "nixos" }}
 exit 0
 {{ end }}
@@ -28,6 +26,7 @@ else
   remote={{ .remote | default "flathub" | quote }}
   branch={{ .branch | default "stable" | quote }}
   app={{ .id | quote }}
+
   if ! flatpak info --system "$app//$branch" &>/dev/null; then
     echo "Installing Flatpak: $app ($remote/$branch)"
     flatpak install -y --system --noninteractive "$remote" "$app//$branch"

@@ -2,8 +2,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Re-run when CHEZMOI_SYSTEM_UPDATE changes.
-# {{ env "CHEZMOI_SYSTEM_UPDATE" | default "0" }}
 {{ if eq .chezmoi.osRelease.id "nixos" }}
 exit 0
 {{ end }}
@@ -27,7 +25,6 @@ else
   rm -rf "$build_dir"
 fi
 
-# Updates only when requested, otherwise install packages that are missing and leave the installed version.
 aur_pkgs=()
 {{ range .packages.aur }}
 name={{ . | trim | quote }}
