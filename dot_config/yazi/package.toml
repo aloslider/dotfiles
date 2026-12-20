@@ -18,6 +18,11 @@ use = "yazi-rs/plugins:zoxide"
 rev = "0be29a9"
 hash = "99aa06d3014798d86001c324468d497f"
 
+[[plugin.deps]]
+use = "TD-Sky/sudo"
+rev = "e70796a"
+hash = "74129f78c811cfe7c694d86c3f634c26"
+
 [[flavor.deps]]
 use = "dangooddd/kanagawa"
 rev = "04985d1"
