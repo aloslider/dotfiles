@@ -7,6 +7,7 @@ return {
 			csproj = { "xmlformat" },
 			css = { "prettier" },
 			html = { "prettier" },
+			json = { "jq" },
 			nix = { "nixfmt" },
       toml = { "taplo" },
 			xml = { "xmlformat" },
