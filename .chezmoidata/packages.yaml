@@ -13,43 +13,87 @@ packages:
     - eza
     - fd
     - ffmpeg 
+    - flatpak
     - fzf
     - git
+    - go
     - grim
     - imagemagick
+    - immich-desktop
     - jq
+    - kitty
     - kvantum
     - kvantum-qt5
     - lazygit
-    - npm
+    - less
+    - limine
+    - limine-mkinitcpio-hook
+    - limine-snapper-sync
+    - mtr
+    - ncdu
+    - ninja
+    - niri
     - noctalia
     - noctalia-greeter
+    - npm
+    - ntfs-3g
+    - nvidia-container-toolkit
+    - nvtop
+    - obs-studio
+    - opencode
     - openssh
+    - os-prober
+    - pavucontrol
     - poppler
+    - pv
+    - python
     - python-pip
+    - qalculate-qt
+    - qbittorrent
+    - qemu-full
+    - qt5
+    - qt5-imageformats
     - qt5ct
+    - qt6
     - qt6ct
     - resvg
     - ripgrep
     - rofi
+    - rofi 
+    - rsync
     - satty
+    - seafile
+    - seafile-client
     - slurp
+    - sops
+    - sqlit
+    - still
     - taplo-cli
     - tdf
     - tmux
+    - tree
     - tree-sitter-cli
+    - ttf-bitstream-vera
+    - ttf-dejavu
+    - ttf-firacode-nerd
+    - ttf-liberation
+    - ttf-nerd-fonts-symbols
+    - ttf-opensans
     - ungoogled-chromium-bin
+    - unrar
     - unzip
     - wget
+    - wireshark-qt
     - wtype
     - xdg-terminal-exec
     - yazi 
     - zoxide
     - zsh
   aur:
+    - flclashx-bin
+    - netbird-tui
     - nil-git
     - nixfmt
-    - flclashx-bin
     - python-xmlformatter
     - still
   go:
