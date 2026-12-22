@@ -10,6 +10,19 @@ return {
   },
   keys = {
     { "<leader>dno", "<cmd>Dotnet<cr>", desc = "[easy-dotnet] Open menu" },
-    { "<leader>dnc", function () require("easy-dotnet.current_solution").clear_selected_solution() end, desc = "[easy-dotnet] Clear selected soltion" },
+    {
+      "<leader>dnc",
+      function()
+        require("easy-dotnet.current_solution").clear_selected_solution()
+      end,
+      desc = "[easy-dotnet] Clear selected soltion"
+    },
+    {
+      "<leader>cl",
+      function()
+        vim.lsp.codelens.enable(not vim.lsp.codelens.is_enabled())
+      end,
+      desc = "Toggle CodeLens"
+    }
   }
 }
