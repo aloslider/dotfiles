@@ -137,8 +137,8 @@
    // chat and fail on the plugin's internal structured-output sessions. Prefer
    // an authenticated provider above, or "opencodeModel": "inherit".
    //
-   // "opencodeProvider": "anthropic",
-   // "opencodeModel": "claude-haiku-4-5-20251001",
+   "opencodeProvider": "local",
+   "opencodeModel": "inherit",
    // Optional model reasoning variant for internal LLM calls (e.g. "xhigh");
    // also applies when opencodeModel is "inherit":
    // "opencodeVariant": "xhigh",
@@ -164,7 +164,7 @@
   // milliseconds. Default 10000, clamped to 0..3600000. Raise it (for example
   // 1200000 = 20 minutes) when background summaries queue up against the same
   // model you use interactively.
-  // "autoCaptureIdleDelayMs": 1200000,
+  "autoCaptureIdleDelayMs": 1200000,
 
   // Opt-in: when you return to a session that still has a pending summary run,
   // drop that pending run instead of executing it — the next idle period

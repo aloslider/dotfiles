@@ -20,13 +20,15 @@
   },
   "tabs": {
     "layout": "horizontal",
-    "indicators": "numbers"
+    "indicators": "status",
+    "mode": "off",
+    "scope": "global"
   },
   "diffs": {
-    "view": "auto",
+    "view": "split",
     "wrap": "word",
     "tree": true,
-    "single": false
+    "single": true
   },
   "plugins": [
     "opencode-vim-navigation",
@@ -41,7 +43,9 @@
     }
   ],
   "attention": {
-    "notifications": true
+    "notifications": true,
+    "sound": false,
+    "volume": 0.4
   },
   "prompt": {
     "paste": "full"
