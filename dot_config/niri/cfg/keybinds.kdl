@@ -100,13 +100,13 @@ binds {
   Mod+O                               repeat=false { toggle-overview; }
 
   // --- Discord keybinds dirty trick ---
-  // CTRL+BracketLeft                    repeat=false { spawn "~/.local/scripts/discord/toggle-key.sh" "m"; }
-  CTRL+BracketRight                   repeat=false { spawn "~/.local/scripts/discord/toggle-key.sh" "d"; }
+  // CTRL+BracketLeft                    repeat=false { spawn "~/.local/bin/discord/toggle-key.sh" "m"; }
+  CTRL+BracketRight                   repeat=false { spawn "~/.local/bin/discord/toggle-key.sh" "d"; }
 
   CTRL+BracketLeft                 { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
 
   // --- Screnshot with grim+slurp+satty ---
-  Mod+S                               hotkey-overlay-title="Screenshot (region)"          { spawn "~/.local/scripts/gss-screenshot.sh" "region"; }
-  Mod+Shift+S                         hotkey-overlay-title="Screenshot (monitor-focused)" { spawn "~/.local/scripts/gss-screenshot.sh" "monitor-focused"; }
-  Mod+Ctrl+Shift+S                    hotkey-overlay-title="Screenshot (monitor-all)"     { spawn "~/.local/scripts/gss-screenshot.sh" "monitor-all"; }
+  Mod+S                               hotkey-overlay-title="Screenshot (region)"          { spawn "~/.local/bin/gss-screenshot.sh" "region"; }
+  Mod+Shift+S                         hotkey-overlay-title="Screenshot (monitor-focused)" { spawn "~/.local/bin/gss-screenshot.sh" "monitor-focused"; }
+  Mod+Ctrl+Shift+S                    hotkey-overlay-title="Screenshot (monitor-all)"     { spawn "~/.local/bin/gss-screenshot.sh" "monitor-all"; }
 }
