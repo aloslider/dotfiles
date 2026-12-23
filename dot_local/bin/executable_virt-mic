@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+sink_name=virt_mic
+
+usage() {
+  echo "usage: virt-mic create|remove"
+}
+
+source_exists() {
+  pactl list sources short | awk '{print $2}' | grep -qx "$sink_name"
+}
+
+module_id() {
+  pactl list modules short | awk -v name="$sink_name" '$0 ~ ("sink_name=" name) {print $1; exit}'
+}
+
+case "${1:-}" in
+  create)
+    if source_exists; then
+      echo "mixer already exists"
+      exit 0
+    fi
+    id=$(pactl load-module module-null-sink media.class=Audio/Source/Virtual sink_name="$sink_name" sink_properties=device.description=Virtual_Microphone channel_map=front-left,front-right)
+    pactl set-default-source "$sink_name"
+    echo "created virtual mic: source=$sink_name (module $id), set as default source"
+    ;;
+  remove)
+    id=$(module_id)
+    if [ -z "$id" ]; then
+      echo "no virtual mic module found"
+      exit 0
+    fi
+    pactl unload-module "$id"
+    echo "removed virtual mic (module $id)"
+    ;;
+  *)
+    usage
+    exit 1
+    ;;
+esac
