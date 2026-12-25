@@ -8,6 +8,14 @@ export XDG_CONFIG_HOME="$HOME/.config"
 export NVIM_APPNAME={{ .nvimAppName | quote }}
 export GOPATH="$HOME/.local/go"
 export SOPS_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/sops/.sops.yaml"
+export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/key.txt"
+sops() {
+  if [[ "$1" == /etc/sops/* ]]; then
+    command sudo env SOPS_AGE_KEY_FILE=/etc/sops/key.txt command sops "$@"
+  else
+    command sops "$@"
+  fi
+}
 export FZF_DEFAULT_OPTS="\
   --border \
   --preview-window right:60%:wrap \
