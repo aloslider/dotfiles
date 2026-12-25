@@ -26,6 +26,20 @@ for unit in "$unit_dir"/*.service "$unit_dir"/*.timer; do
       systemctl --user enable --now "$name"
       ;;
     *)
+      exec_bin=$(sed -n 's/^ExecStart=\([^ ;]*\).*/\1/p' "$unit" | head -n1)
+      if [ -n "$exec_bin" ] && [ ! -x "$exec_bin" ]; then
+        echo "skip $name: $exec_bin not installed"
+        if [ "$name" = docker.service ]; then
+          if command -v docker >/dev/null 2>&1 && systemctl is-enabled --quiet docker; then
+            echo "docker: rootless not installed; rootful system docker is enabled"
+          elif command -v docker >/dev/null 2>&1; then
+            echo "docker: rootless not installed; rootful docker present, system unit not enabled"
+          else
+            echo "docker: neither rootless nor rootful installed"
+          fi
+        fi
+        continue
+      fi
       if grep -q '^Type=oneshot' "$unit"; then
         echo "enable $name"
         systemctl --user enable "$name"
